@@ -34,16 +34,9 @@ uv run python -m bolsalab.modeling.mlflow_tracking   # registra el modelo final 
 uv run mlflow ui --backend-store-uri sqlite:///mlflow.db
 ```
 
-El MLflow del equipo está publicado en https://mlflow.bolsa-lab.site (con usuario y contraseña). Para registrar ahí en vez de en tu computador, define `MLFLOW_TRACKING_URI`, `MLFLOW_TRACKING_USERNAME` y `MLFLOW_TRACKING_PASSWORD` en tu `.env`.
+## Infraestructura
 
-## En línea
-
-| Dirección | Qué es |
-|---|---|
-| https://bolsa-lab.site | La app en Next.js, en construcción |
-| https://mlflow.bolsa-lab.site | Experimentos y modelo registrado |
-
-Todo corre en AWS y está escrito en Terraform (`infra/`) y Docker Compose (`deploy/`). Cómo está armado, cómo se despliega y cómo se apaga está en [`docs/infraestructura.md`](docs/infraestructura.md).
+Durante el proyecto, la app y MLflow estuvieron publicados en AWS (https://bolsa-lab.site y https://mlflow.bolsa-lab.site). Al terminar, el 9 de diciembre de 2026, dimos de baja toda la infraestructura, así que esas direcciones ya no responden. El código para volver a montarla sigue en Terraform (`infra/`) y Docker Compose (`deploy/`); cómo estaba armada y cómo se vuelve a crear está en [`docs/infraestructura.md`](docs/infraestructura.md).
 
 ## Prototipo en Streamlit
 

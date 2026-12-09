@@ -1,6 +1,8 @@
 # Infraestructura en AWS
 
-BolsaLAB corre en un solo servidor de AWS (`us-east-1`), con el dominio `bolsa-lab.site`. Toda la infraestructura está escrita en Terraform (`infra/`) y lo que corre en el servidor, en `deploy/`.
+> **Dada de baja el 9 de diciembre de 2026.** Al terminar el proyecto borramos todo lo de AWS: el servidor, la red, los buckets, la zona de Route 53, los roles y el parámetro de la contraseña de MLflow. bolsa-lab.site ya no responde y el workflow de CD está desactivado en GitHub. El resto del documento describe cómo estaba armada y sirve para volver a crearla; el detalle del cierre está en la sección "Costo y cierre".
+
+BolsaLAB corría en un solo servidor de AWS (`us-east-1`), con el dominio `bolsa-lab.site`. Toda la infraestructura está escrita en Terraform (`infra/`) y lo que corría en el servidor, en `deploy/`.
 
 | Dirección | Qué es | Acceso |
 |---|---|---|
@@ -123,14 +125,14 @@ uv run python -m bolsalab.modeling.mlflow_tracking
 
 ## Costo y cierre
 
-Unos USD 18 entre el 21 de noviembre y el 15 de diciembre de 2026: el servidor, la IP fija, el disco y Route 53. Al terminar el proyecto:
+El costo venía del servidor, la IP fija, el disco y Route 53. El 9 de diciembre de 2026 cerramos todo así:
 
-```powershell
-cd infra/main
-terraform destroy
-```
+1. Descargamos el bucket de artefactos de MLflow (91 archivos, 4 MB) a una carpeta local, fuera del repo. El historial de corridas también está en `mlflow.db`.
+2. `terraform destroy` en `infra/main`: borró los 26 recursos.
+3. Borramos a mano lo que no estaba en `infra/main`: el parámetro `/bolsalab/mlflow_password_hash` y el bucket del estado `bolsa-lab-site-tfstate`, con todas sus versiones.
+4. Desactivamos el workflow de CD en GitHub, porque el rol con el que desplegaba ya no existe.
 
-Borra todo menos el bucket del estado, que cuesta centavos. Si después se vuelve a crear, la zona de Route 53 trae servidores DNS nuevos y hay que cambiarlos otra vez en GoDaddy.
+**Para volver a montarla:** aplicar primero `infra/bootstrap` (crea de nuevo el bucket del estado), después `infra/main`, crear otra vez el parámetro de la contraseña (sección "Usuario y contraseña de MLflow"), cambiar en GoDaddy los servidores DNS por los nuevos de Route 53, actualizar las variables `AWS_DEPLOY_ROLE_ARN` y `SERVER_ID` del repo y reactivar el workflow de CD.
 
 ## Problemas que encontramos
 
